@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Augury ML Analyst — Machine Learning Prediction Platform">
+  <title>{% block title %}Augury ML Analyst{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='augury.css') }}">
+</head>
+<body>
+
+  <!-- ═══ TOP RIBBON ═══ -->
+  <nav class="ribbon">
+    <div class="ribbon-brand">
+      <span class="brand-icon">A</span>
+      Augury <span class="brand-accent">ML</span> Analyst
+    </div>
+
+    {% block ribbon_extra %}{% endblock %}
+
+    <div class="ribbon-spacer"></div>
+
+    <div class="night-ops-toggle">
+      <span id="nightOpsIcon" class="toggle-icon">🌙</span>
+      <span>NIGHT MODE</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="nightOpsToggle" checked>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+  </nav>
+
+  <!-- ═══ 3-PANE SHELL ═══ -->
+  <div class="app-shell">
+
+    <!-- LEFT PANE — Evidence Explorer -->
+    <aside class="left-pane">
+      <div class="left-pane-header">
+        <span class="header-icon">&#9670;</span>
+        Evidence Explorer
+      </div>
+      <div class="left-pane-content">
+        {% block left_pane %}
+        <div class="evidence-item">
+          <div class="evidence-label">Status</div>
+          <div class="evidence-value">
+            <span class="status-badge waiting">● Awaiting Upload</span>
+          </div>
+        </div>
+        <div class="evidence-item">
+          <div class="evidence-label">Dataset</div>
+          <div class="evidence-value" style="color: var(--text-secondary);">No file loaded</div>
+        </div>
+        {% endblock %}
+      </div>
+    </aside>
+
+    <!-- RIGHT PANE — split top/bottom -->
+    <main class="right-pane {% block right_pane_class %}{% endblock %}">
+
+      <!-- TOP-RIGHT — Data Grid / Main Content -->
+      <section class="data-grid">
+        {% block data_grid %}
+        <div class="data-grid-header">
+          Data Grid Viewer
+        </div>
+        {% endblock %}
+      </section>
+
+      <!-- BOTTOM-RIGHT — Terminal Viewer -->
+      <section class="terminal-viewer">
+        <div class="terminal-header">
+          <span>▶</span> Terminal Output
+        </div>
+        <div class="terminal-body" id="terminalBody">
+          {% block terminal %}
+          <div class="terminal-line"><span class="tag-aegis">[AUGURY]</span> System initialized. Awaiting dataset upload...</div>
+          <div class="terminal-line"><span class="tag-aegis">[AUGURY]</span> Augury ML Analyst v1.0 — Ready.<span class="terminal-cursor"> ▌</span></div>
+          {% endblock %}
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay" style="display:none;">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Training models<span class="loading-dots"></span></div>
+  </div>
+
+  <script src="{{ url_for('static', filename='augury.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

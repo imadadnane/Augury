@@ -1,0 +1,100 @@
+{% extends "layout.html" %}
+
+{% block title %}Augury ML Analyst — Upload Dataset{% endblock %}
+{% block nav_upload %}active{% endblock %}
+
+{% block ribbon_extra %}
+<a href="{{ url_for('history_view') }}" class="ribbon-btn">History</a>
+{% endblock %}
+
+{% block data_grid %}
+<div class="data-grid-header">
+  Data Grid Viewer
+</div>
+
+<div class="upload-zone fade-in">
+  {% if error %}
+  <div style="background: rgba(239,68,68,0.12); border: 1px solid var(--accent-red); border-radius: 8px; padding: 12px 20px; max-width: 520px; width: 100%; margin-bottom: 16px; color: var(--accent-red); font-size: 13px; font-weight: 500;">
+    {{ error }}
+  </div>
+  {% endif %}
+  <form id="upload-form" action="/upload" method="POST" enctype="multipart/form-data">
+    <div class="upload-card" id="uploadCard">
+      <div class="upload-icon"><svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.5; margin-bottom: 12px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+      <div class="upload-title">Upload Evidence File</div>
+      <div class="upload-subtitle">Drag &amp; drop a CSV dataset or click to browse</div>
+      <div id="fileName" style="font-size:13px; margin-bottom:12px; color:var(--text-secondary);">No file selected</div>
+      <input type="file" id="csv-file-input" name="file" accept=".csv" style="display:none">
+      <button type="button" id="upload-btn" class="upload-btn">Begin Analysis</button>
+      <div class="upload-limits" style="color: var(--text-tertiary);">
+        Max 10,000 rows · 100 columns · 50 MB file size<br>
+        Accepted format: .csv (comma-separated values)
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block terminal %}
+<div class="terminal-line"><span class="tag-aegis">[AUGURY]</span> System initialized. Awaiting dataset upload...</div>
+<div class="terminal-line"><span class="tag-aegis">[AUGURY]</span> Augury ML Analyst v1.0 — Ready.<span class="terminal-cursor"> ▌</span></div>
+{% if error %}
+<div class="terminal-line"><span class="tag-error">{{ error }}</span></div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const uploadBtn = document.getElementById('upload-btn');
+  const fileInput = document.getElementById('csv-file-input');
+  const uploadForm = document.getElementById('upload-form');
+  const uploadCard = document.getElementById('uploadCard');
+  const fileNameEl = document.getElementById('fileName');
+
+  // Button click opens file picker
+  if (uploadBtn && fileInput) {
+    uploadBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      fileInput.click();
+    });
+  }
+
+  // Auto-submit on file selection
+  if (fileInput && uploadForm) {
+    fileInput.addEventListener('change', function() {
+      if (fileInput.files.length) {
+        if (fileNameEl) {
+          fileNameEl.textContent = fileInput.files[0].name;
+          fileNameEl.style.color = 'var(--accent-green)';
+        }
+        uploadForm.submit();
+      }
+    });
+  }
+
+  // Drag and drop
+  if (uploadCard && fileInput) {
+    uploadCard.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadCard.classList.add('drag-over');
+    });
+    uploadCard.addEventListener('dragleave', () => {
+      uploadCard.classList.remove('drag-over');
+    });
+    uploadCard.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadCard.classList.remove('drag-over');
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        if (fileNameEl) {
+          fileNameEl.textContent = e.dataTransfer.files[0].name;
+          fileNameEl.style.color = 'var(--accent-green)';
+        }
+        uploadForm.submit();
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

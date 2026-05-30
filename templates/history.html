@@ -1,0 +1,135 @@
+{% extends "layout.html" %}
+
+{% block title %}Augury ML Analyst — History{% endblock %}
+
+{% block right_pane_class %}results-layout{% endblock %}
+
+{% block ribbon_extra %}
+<a href="{{ url_for('index') }}" class="ribbon-btn" style="background: rgba(16,185,129,0.15); color: var(--accent-green); border-color: var(--accent-green);">New Analysis</a>
+<a href="{{ url_for('configure') }}" class="ribbon-btn">Configure</a>
+<a href="{{ url_for('history_view') }}" class="ribbon-btn active">History</a>
+<a href="#" class="ribbon-btn">Results</a>
+{% endblock %}
+
+{% block left_pane %}
+<div class="evidence-item">
+  <div class="evidence-label">Module</div>
+  <div class="evidence-value" style="letter-spacing: 1px; text-transform: uppercase;">HISTORY</div>
+</div>
+<div class="evidence-item">
+  <div class="evidence-label">Total Analyses</div>
+  <div class="evidence-value">{{ records|length }} analyses recorded</div>
+</div>
+
+<hr style="border-color: var(--border-color); margin: 16px 0;">
+
+<form action="{{ url_for('clear_history') }}" method="POST"
+      onsubmit="return confirm('Clear all history records?');">
+  <button type="submit" style="
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--accent-red);
+    color: var(--accent-red);
+    padding: 8px 16px;
+    font-size: 12px;
+    font-family: Consolas, monospace;
+    letter-spacing: 1px;
+    cursor: pointer;
+    text-transform: uppercase;
+    border-radius: 6px;
+    transition: background 0.2s;
+  ">Clear All</button>
+</form>
+{% endblock %}
+
+{% block data_grid %}
+<div class="data-grid-header">
+  Analysis History
+</div>
+
+{% if records %}
+<table class="grid-table fade-in" id="historyTable">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Date</th>
+      <th>Dataset</th>
+      <th>Rows</th>
+      <th>Task</th>
+      <th>Target</th>
+      <th>Best Model</th>
+      <th>Score</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in records %}
+    <tr class="history-row" data-idx="{{ loop.index0 }}" style="cursor: pointer;">
+      <td style="font-family: var(--font-mono); font-size: 11px;">{{ r.id }}</td>
+      <td style="font-size: 12px; white-space: nowrap;">{{ r.timestamp }}</td>
+      <td>{{ r.dataset_name }}</td>
+      <td>{{ "{:,}".format(r.n_rows) }}</td>
+      <td style="text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px;">{{ r.task_type }}</td>
+      <td style="color: var(--accent-primary);">{{ r.target_column }}</td>
+      <td style="color: var(--accent-green); font-weight: 600;">{{ r.best_model }}</td>
+      <td>
+        <span class="score-badge" style="font-size: 11px; padding: 3px 8px;">{{ "%.4f"|format(r.best_score) }}</span>
+      </td>
+    </tr>
+    <!-- Expandable detail row -->
+    <tr class="history-detail" id="detail-{{ loop.index0 }}" style="display: none;">
+      <td colspan="8" style="padding: 16px 20px; background: var(--terminal-bg);">
+        <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 10px;">
+          All Model Scores
+        </div>
+        {% for model, score in r.all_scores.items() %}
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 5px 0;
+                    border-bottom: 1px solid var(--border-color);
+                    {% if model == r.best_model %}color: var(--accent-blue); font-weight: 700;{% else %}color: var(--text-primary);{% endif %}">
+          <span style="font-size: 12px;">{{ model }}</span>
+          <span style="font-family: var(--font-mono); font-size: 12px;">
+            {% if score == 'Skipped' %}
+              <span style="color: var(--accent-amber); font-style: italic;">Skipped</span>
+            {% else %}
+              {{ "%.4f"|format(score) }}
+            {% endif %}
+            {% if model == r.best_model %}
+              <span class="score-badge" style="font-size: 9px; padding: 2px 6px; margin-left: 6px;">BEST</span>
+            {% endif %}
+          </span>
+        </div>
+        {% endfor %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div style="text-align: center; padding: 64px 32px; color: var(--text-secondary);">
+  <div style="font-size: 48px; opacity: 0.3; margin-bottom: 16px;">&#9670;</div>
+  <div style="font-size: 14px; font-weight: 600; margin-bottom: 8px;">No analyses yet</div>
+  <div style="font-size: 12px;">Run an analysis to see history records here.</div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block terminal %}
+<div class="terminal-line"><span class="tag-aegis">[AUGURY]</span> History module loaded.</div>
+<div class="terminal-line"><span class="tag-aegis">[AUGURY]</span> {{ records|length }} analyses found in record.<span class="terminal-cursor"> ▌</span></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.history-row').forEach(row => {
+    row.addEventListener('click', () => {
+      const idx = row.getAttribute('data-idx');
+      const detail = document.getElementById('detail-' + idx);
+      if (detail) {
+        detail.style.display = detail.style.display === 'none' ? 'table-row' : 'none';
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "layout.html" %}
+
+{% block title %}Augury ML Analyst — Configure Analysis{% endblock %}
+{% block nav_upload %}{% endblock %}
+
+{% block ribbon_extra %}
+<a href="{{ url_for('configure') }}" class="ribbon-btn active">Configure</a>
+<a href="{{ url_for('history_view') }}" class="ribbon-btn">History</a>
+{% endblock %}
+
+{% block left_pane %}
+<div class="evidence-item">
+  <div class="evidence-label">Status</div>
+  <div class="evidence-value">
+    <span class="status-badge ready">● Dataset Loaded</span>
+  </div>
+</div>
+<div class="evidence-item">
+  <div class="evidence-label">Dataset</div>
+  <div class="evidence-value" style="display: flex; justify-content: space-between; align-items: center;">
+    <span>{{ filename }}</span>
+    <a href="{{ url_for('clear') }}" style="font-size: 10px; color: var(--accent-red); text-decoration: none; opacity: 0.7;">&times; Clear</a>
+  </div>
+</div>
+<div class="evidence-item">
+  <div class="evidence-label">Rows</div>
+  <div class="evidence-value">{{ "{:,}".format(n_rows) }}</div>
+</div>
+<div class="evidence-item">
+  <div class="evidence-label">Columns</div>
+  <div class="evidence-value">{{ n_cols }}</div>
+</div>
+<div class="evidence-item">
+  <div class="evidence-label">Size Category</div>
+  <div class="evidence-value">
+    {% if size_category == 'large' %}
+      <span class="status-badge large">LARGE DATASET</span>
+    {% else %}
+      <span class="status-badge ready">NORMAL</span>
+    {% endif %}
+  </div>
+</div>
+
+<hr style="border-color: var(--border-color); margin: 16px 0;">
+
+<div class="evidence-item">
+  <div class="evidence-label">Column Types</div>
+</div>
+{% for col in columns %}
+<div class="evidence-item" style="margin-bottom: 8px;">
+  <div class="evidence-value" style="font-size: 12px; display: flex; justify-content: space-between; align-items: center;">
+    <span style="word-break: break-all;">{{ col }}</span>
+    <span class="col-type-pill {% if col_types.get(col) == 'numeric' %}numeric{% else %}categorical{% endif %}">{{ col_types.get(col, 'unknown') | upper }}</span>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}
+
+{% block data_grid %}
+<div class="data-grid-header">
+  <span>&#9881;</span> Analysis Configuration
+</div>
+
+<div class="upload-zone fade-in">
+  <form action="/train" method="POST" id="configForm" style="max-width: 480px; width: 100%;">
+    <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 32px; transition: background 0.25s, border-color 0.25s;">
+
+      <!-- Target Column -->
+      <div style="margin-bottom: 24px;">
+        <label for="targetColumn" style="display: block; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 8px;">
+          Target Column (What to Predict)
+        </label>
+        <select name="target_column" id="targetColumn" required
+          style="width: 100%; padding: 10px 14px; border-radius: 6px; border: 1px solid var(--border-color);
+                 background: var(--bg-primary); color: var(--text-primary); font-family: var(--font-sans);
+                 font-size: 14px; transition: border-color 0.25s, background 0.25s, color 0.25s; cursor: pointer;">
+          <option value="" disabled selected>— Select a column —</option>
+          {% for col in columns %}
+          <option value="{{ col }}">{{ col }}  ({{ col_types.get(col, 'unknown') }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
+        Task type (classification or regression) will be auto-detected based on the selected target column.
+      </p>
+
+      <!-- Submit -->
+      <button type="submit" class="upload-btn" style="width: 100%; justify-content: center;">
+        Train All Models
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block terminal %}
+{% for line in load_log %}
+<div class="terminal-line">
+  {% if '[WARNING]' in line %}
+    <span class="tag-warning">{{ line }}</span>
+  {% elif '[ERROR]' in line %}
+    <span class="tag-error">{{ line }}</span>
+  {% elif '[SUCCESS]' in line %}
+    <span class="tag-success">{{ line }}</span>
+  {% else %}
+    <span class="tag-aegis">{{ line }}</span>
+  {% endif %}
+</div>
+{% endfor %}
+<div class="terminal-line"><span class="tag-aegis">[AUGURY]</span> Configure target column, then click Train.<span class="terminal-cursor"> ▌</span></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('configForm');
+  const overlay = document.getElementById('loadingOverlay');
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      const target = form.querySelector('[name="target_column"]');
+      if (!target || !target.value) {
+        e.preventDefault();
+        alert('Please select a target column.');
+        return;
+      }
+      // Show loading overlay
+      if (overlay) overlay.style.display = 'flex';
+    });
+  }
+});
+</script>
+{% endblock %}

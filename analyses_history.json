@@ -1,0 +1,88 @@
+[
+  {
+    "dataset_name": "Social_Network_Ads_1.csv",
+    "n_rows": 400,
+    "n_cols": 3,
+    "task_type": "CLASSIFICATION",
+    "target_column": "Purchased",
+    "best_model": "K-Nearest Neighbors",
+    "best_score": 0.95,
+    "all_scores": {
+      "Logistic Regression": 0.925,
+      "K-Nearest Neighbors": 0.95,
+      "Naive Bayes": 0.9125
+    },
+    "id": "ab2fc35c",
+    "timestamp": "2026-05-30 14:16:11"
+  },
+  {
+    "dataset_name": "Social_Network_Ads_1.csv",
+    "n_rows": 400,
+    "n_cols": 3,
+    "task_type": "CLASSIFICATION",
+    "target_column": "Purchased",
+    "best_model": "K-Nearest Neighbors",
+    "best_score": 0.95,
+    "all_scores": {
+      "Logistic Regression": 0.925,
+      "K-Nearest Neighbors": 0.95,
+      "Naive Bayes": 0.9125
+    },
+    "id": "35958da7",
+    "timestamp": "2026-05-30 14:17:42"
+  },
+  {
+    "dataset_name": "Social_Network_Ads_1.csv",
+    "n_rows": 400,
+    "n_cols": 3,
+    "task_type": "CLASSIFICATION",
+    "target_column": "Purchased",
+    "best_model": "K-Nearest Neighbors",
+    "best_score": 0.95,
+    "all_scores": {
+      "Logistic Regression": 0.925,
+      "K-Nearest Neighbors": 0.95,
+      "Naive Bayes": 0.9125
+    },
+    "id": "9e778477",
+    "timestamp": "2026-05-30 14:23:54"
+  },
+  {
+    "dataset_name": "Salary_Data.csv",
+    "n_rows": 30,
+    "n_cols": 2,
+    "task_type": "REGRESSION",
+    "target_column": "Salary",
+    "best_model": "Simple Linear Regression",
+    "best_score": 0.9882,
+    "all_scores": {
+      "Simple Linear Regression": 0.9882,
+      "Multiple Linear Regression": 0.9882,
+      "Polynomial Regression": 0.9864,
+      "Decision Tree Regression": 0.9765,
+      "Support Vector Regression": -0.3408,
+      "Random Forest Regression": 0.9676
+    },
+    "id": "fccecaef",
+    "timestamp": "2026-05-30 14:28:35"
+  },
+  {
+    "dataset_name": "50_Startups.csv",
+    "n_rows": 50,
+    "n_cols": 5,
+    "task_type": "REGRESSION",
+    "target_column": "Profit",
+    "best_model": "Decision Tree Regression",
+    "best_score": 0.9764,
+    "all_scores": {
+      "Simple Linear Regression": 0.9465,
+      "Multiple Linear Regression": 0.9394,
+      "Polynomial Regression": -4.5507,
+      "Decision Tree Regression": 0.9764,
+      "Support Vector Regression": -0.1596,
+      "Random Forest Regression": 0.9603
+    },
+    "id": "268bbccf",
+    "timestamp": "2026-05-30 14:32:05"
+  }
+]
